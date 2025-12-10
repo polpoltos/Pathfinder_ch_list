@@ -1,0 +1,3358 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>PF2e — Лист персонажа</title>
+<style>
+:root {
+  --bg: #0b1117;
+  --panel: #1a2332;
+  --muted: #8fa3b8;
+  --accent: #6ee7b7;
+  --accent-dark: #10b981;
+  --card: #151e2d;
+  --danger: #ff7a7a;
+  --success: #34d399;
+  --warning: #fbbf24;
+  --text: #e6eef6;
+  --border: rgba(255, 255, 255, 0.08);
+  --shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+  --left-col-width: 280px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.5;
+  overflow-x: hidden;
+}
+
+/* ==================== МОБИЛЬНАЯ НАВИГАЦИЯ ==================== */
+.mobile-nav {
+  display: flex;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--panel);
+  border-top: 1px solid var(--border);
+  z-index: 1000;
+  padding: 8px 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.mobile-nav::-webkit-scrollbar {
+  display: none;
+}
+
+.nav-btn {
+  flex: 1;
+  min-width: 70px;
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  padding: 10px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  font-size: 0.75rem;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.nav-btn:hover {
+  color: var(--accent);
+}
+
+.nav-btn.active {
+  color: var(--accent);
+  background: rgba(110, 231, 183, 0.1);
+  border-radius: 6px;
+}
+
+.nav-btn i {
+  font-size: 1.2rem;
+}
+
+/* ==================== ДЕСКТОПНЫЕ ВКЛАДКИ ==================== */
+.desktop-tabs {
+  display: none;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.desktop-tab {
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  padding: 12px 20px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: all 0.2s;
+  position: relative;
+  white-space: nowrap;
+}
+
+.desktop-tab:hover {
+  color: var(--accent);
+}
+
+.desktop-tab.active {
+  color: var(--accent);
+}
+
+.desktop-tab.active::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--accent);
+}
+
+/* ==================== ШАПКА ==================== */
+.header {
+  background: var(--panel);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.title {
+  font-size: 1.2rem;
+  font-weight: 700;
+  background: linear-gradient(90deg, var(--accent), #60a5fa);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.title:hover {
+  opacity: 0.9;
+}
+
+.actions {
+  display: flex;
+  gap: 6px;
+}
+
+/* ==================== ОСНОВНОЙ КОНТЕЙНЕР ==================== */
+.main-container {
+  padding: 16px;
+  max-width: 1200px;
+  margin: 0 auto;
+  display: block;
+}
+
+/* ==================== ЛЕВАЯ КОЛОНКА (ХАРАКТЕРИСТИКИ) ==================== */
+.left-column {
+  margin-bottom: 20px;
+}
+
+.right-column {
+  margin-bottom: 80px; /* Для мобильной навигации */
+}
+
+/* ==================== СТАТИСТИКА ==================== */
+.stats-bar {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.stat-item {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.stat-item:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.stat-value {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+
+.stat-label {
+  font-size: 0.75rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* ==================== ОТОБРАЖЕНИЕ HP ==================== */
+.hp-display-container {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.hp-display {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.hp-values {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 10px 20px;
+  border-radius: 8px;
+  transition: all 0.2s;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid transparent;
+}
+
+.hp-values:hover {
+  border-color: var(--accent);
+  background: rgba(110, 231, 183, 0.05);
+}
+
+.hp-values:hover .hp-current {
+  color: var(--accent);
+}
+
+.hp-current {
+  color: var(--text);
+  min-width: 40px;
+  text-align: center;
+}
+
+.hp-separator {
+  color: var(--muted);
+}
+
+.hp-max {
+  color: var(--accent);
+  min-width: 40px;
+  text-align: center;
+}
+
+.hp-temp {
+  color: var(--warning);
+  font-size: 1rem;
+  margin-left: 4px;
+}
+
+.hp-temp.hidden {
+  display: none;
+}
+
+.hp-quick-controls {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+
+.hp-quick-btn {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  padding: 8px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.hp-quick-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.hp-quick-btn.heal {
+  color: var(--success);
+  border-color: var(--success);
+}
+
+.hp-quick-btn.damage {
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+.hp-quick-btn.temp {
+  color: var(--warning);
+  border-color: var(--warning);
+}
+
+/* Настройки хитов (старый блок) */
+.hp-settings-old {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 16px;
+  display: none;
+}
+
+.hp-settings-old .hp-title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin-bottom: 12px;
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hp-settings-old .hp-controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.hp-settings-old .hp-input {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 10px;
+  color: var(--text);
+  font-size: 1rem;
+  width: 100%;
+}
+
+.hp-settings-old .hp-input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.hp-settings-old .hp-btn {
+  background: var(--accent);
+  border: none;
+  border-radius: 6px;
+  color: #042018;
+  padding: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.hp-settings-old .hp-btn:hover {
+  background: var(--accent-dark);
+}
+
+/* ==================== МОДАЛЬНОЕ ОКНО HP КАЛЬКУЛЯТОРА ==================== */
+.hp-modal {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.8);
+  z-index: 2000;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.hp-modal.active {
+  display: flex;
+}
+
+.hp-modal-content {
+  background: var(--panel);
+  border-radius: 12px;
+  padding: 20px;
+  width: 100%;
+  max-width: 400px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.hp-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.hp-modal-title {
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hp-modal-close {
+  background: none;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 1.5rem;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+}
+
+.hp-modal-close:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* ==================== КАЛЬКУЛЯТОР ==================== */
+.calculator-display {
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 15px;
+  margin-bottom: 15px;
+  text-align: right;
+  font-family: 'Courier New', monospace;
+  font-size: 2rem;
+  min-height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+.calculator-pad {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.calc-btn {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 1.2rem;
+  height: 60px;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.calc-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.calc-btn.number {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.calc-btn.operator {
+  background: rgba(110, 231, 183, 0.1);
+  color: var(--accent);
+}
+
+.calc-btn.clear {
+  background: rgba(255, 122, 122, 0.1);
+  color: var(--danger);
+}
+
+/* ==================== КНОПКИ ДЕЙСТВИЙ HP ==================== */
+.hp-actions {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.hp-action-btn {
+  padding: 12px;
+  border-radius: 8px;
+  border: none;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.hp-action-btn.damage {
+  background: var(--danger);
+  color: white;
+}
+
+.hp-action-btn.heal {
+  background: var(--success);
+  color: white;
+}
+
+.hp-action-btn.temp {
+  background: var(--warning);
+  color: #1a1500;
+}
+
+.hp-action-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+/* ==================== НАСТРОЙКИ HP В МОДАЛЬНОМ ОКНЕ ==================== */
+.hp-modal-settings {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 15px;
+  margin-top: 15px;
+}
+
+.hp-modal-settings-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.hp-modal-settings-title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.hp-modal-settings-btn {
+  background: none;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 1.2rem;
+  padding: 4px;
+  border-radius: 4px;
+}
+
+.hp-modal-settings-btn:hover {
+  color: var(--accent);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.hp-modal-settings-content {
+  display: none;
+}
+
+.hp-modal-settings-content.active {
+  display: block;
+}
+
+.hp-modal-settings-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.hp-modal-settings-label {
+  font-size: 0.9rem;
+  color: var(--muted);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.hp-modal-settings-input {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 10px;
+  color: var(--text);
+  font-size: 1rem;
+  width: 100%;
+}
+
+.hp-modal-settings-input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.hp-modal-settings-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.hp-modal-settings-save {
+  flex: 1;
+  background: var(--accent);
+  color: #042018;
+  border: none;
+  border-radius: 6px;
+  padding: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.hp-modal-settings-cancel {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* ==================== ТЕКУЩИЙ СТАТУС HP ==================== */
+.hp-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 8px;
+  margin-top: 15px;
+}
+
+.hp-status-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.hp-status-value {
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.hp-status-value.current {
+  color: var(--text);
+}
+
+.hp-status-value.max {
+  color: var(--accent);
+}
+
+.hp-status-value.temp {
+  color: var(--warning);
+}
+
+.hp-status-label {
+  font-size: 0.75rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* ==================== СЕКЦИИ КОНТЕНТА ==================== */
+.content-section {
+  display: none;
+  animation: fadeIn 0.3s ease;
+}
+
+.content-section.active {
+  display: block;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.section-title {
+  font-size: 1.2rem;
+  font-weight: 600;
+  margin-bottom: 16px;
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.section-title::before {
+  content: '';
+  width: 4px;
+  height: 20px;
+  background: var(--accent);
+  border-radius: 2px;
+}
+
+/* ==================== КАРТОЧКИ ==================== */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+/* ==================== ХАРАКТЕРИСТИКИ ==================== */
+.abilities-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.ability-card {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.ability-card:hover {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: var(--accent);
+}
+
+.ability-score {
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+
+.ability-label {
+  font-size: 0.9rem;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.ability-mod {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+/* ==================== СПАСБРОСКИ ==================== */
+.saves-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.save-item {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.save-info {
+  flex: 1;
+}
+
+.save-name {
+  font-weight: 500;
+  font-size: 0.9rem;
+}
+
+.save-ability {
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+
+.save-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.save-total {
+  min-width: 36px;
+  text-align: center;
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+/* ==================== НАВЫКИ ==================== */
+.skills-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 8px;
+}
+
+.skill-item {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.skill-info {
+  flex: 1;
+}
+
+.skill-name {
+  font-weight: 500;
+  font-size: 0.9rem;
+}
+
+.skill-ability {
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+
+.skill-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.skill-total {
+  min-width: 36px;
+  text-align: center;
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+/* ==================== ГРУППИРОВКА НАВЫКОВ ==================== */
+.skill-category {
+  margin-bottom: 20px;
+}
+
+.category-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--accent);
+  margin-bottom: 10px;
+  padding-left: 8px;
+  border-left: 3px solid var(--accent);
+}
+
+.category-skills {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 6px;
+}
+
+/* ==================== ОРУЖИЕ ==================== */
+.weapons-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.weapon-card {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 12px;
+}
+
+.weapon-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.weapon-name {
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+.weapon-actions {
+  display: flex;
+  gap: 4px;
+}
+
+.weapon-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.weapon-stat {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.weapon-stat span {
+  color: var(--text);
+  font-weight: 500;
+}
+
+/* ==================== ФОРМЫ ==================== */
+.form-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.form-group {
+  flex: 1;
+  min-width: 120px;
+}
+
+.form-label {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.input {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 10px;
+  color: var(--text);
+  font-size: 0.9rem;
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.input-small {
+  width: 80px;
+}
+
+.select {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 10px;
+  color: var(--text);
+  font-size: 0.9rem;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%238fa3b8' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10l-5 5z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  padding-right: 30px;
+}
+
+.textarea {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 10px;
+  color: var(--text);
+  font-size: 0.9rem;
+  min-height: 100px;
+  resize: vertical;
+  font-family: inherit;
+}
+
+/* ==================== КНОПКИ ==================== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-weight: 500;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: none;
+  outline: none;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #042018;
+}
+
+.btn-primary:hover {
+  background: var(--accent-dark);
+}
+
+.btn-secondary {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text);
+}
+
+.btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.btn-danger {
+  background: var(--danger);
+  color: white;
+}
+
+.btn-sm {
+  padding: 6px 8px;
+  font-size: 0.8rem;
+}
+
+/* ==================== МОДАЛЬНЫЕ ОКНА ==================== */
+.edit-modal {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.8);
+  z-index: 2000;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.edit-modal.active {
+  display: flex;
+}
+
+.edit-modal-content {
+  background: var(--panel);
+  border-radius: 8px;
+  padding: 16px;
+  width: 100%;
+  max-width: 400px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.edit-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.edit-modal-title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.edit-modal-close {
+  background: none;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 1.2rem;
+}
+
+/* ==================== БРОСКИ КУБОВ ==================== */
+.dice-roller {
+  position: fixed;
+  bottom: 70px;
+  right: 16px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+  width: 300px;
+  max-height: 400px;
+  overflow-y: auto;
+  z-index: 1500;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+  display: none;
+}
+
+.dice-roller.active {
+  display: block;
+}
+
+.dice-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.dice-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.dice-close {
+  background: none;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 1.2rem;
+}
+
+.dice-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.dice-btn {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.dice-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.dice-icon {
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.dice-label {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.dice-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.dice-count {
+  width: 50px;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text);
+  padding: 4px;
+}
+
+.dice-modifier {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text);
+  padding: 6px;
+  text-align: center;
+}
+
+.roll-result {
+  margin-top: 12px;
+  padding: 10px;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 6px;
+}
+
+.roll-expression {
+  font-family: 'Courier New', monospace;
+  font-size: 0.9rem;
+  margin-bottom: 8px;
+  color: var(--accent);
+  word-break: break-all;
+}
+
+.roll-total {
+  font-size: 1.5rem;
+  font-weight: 700;
+  text-align: center;
+  color: var(--accent);
+}
+
+/* ==================== СПОСОБНОСТИ ==================== */
+.abilities-container {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ability-section {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 12px;
+}
+
+.ability-section-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+
+/* ==================== ЗАКЛИНАНИЯ ==================== */
+.spells-container {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.spell-level {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 12px;
+}
+
+.spell-level-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+
+/* ==================== СНАРЯЖЕНИЕ ==================== */
+.equipment-container {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.equipment-section {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 12px;
+}
+
+.equipment-section-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+
+/* ==================== ЛОГ ==================== */
+.log {
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 6px;
+  padding: 12px;
+  max-height: 200px;
+  overflow-y: auto;
+  font-family: 'Courier New', monospace;
+  font-size: 0.8rem;
+}
+
+.log-entry {
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  display: flex;
+  justify-content: space-between;
+}
+
+.log-time {
+  color: var(--muted);
+  min-width: 60px;
+  font-size: 0.7rem;
+}
+
+.log-message {
+  flex: 1;
+  margin: 0 8px;
+  font-size: 0.8rem;
+}
+
+/* ==================== БЫСТРЫЕ РЕЗУЛЬТАТЫ ==================== */
+.quick-roll {
+  position: fixed;
+  bottom: 70px;
+  left: 16px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+  max-width: 300px;
+  z-index: 1500;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+  display: none;
+}
+
+.quick-roll.active {
+  display: block;
+  animation: slideInLeft 0.3s ease;
+}
+
+.quick-roll-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.quick-roll-title {
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.quick-roll-close {
+  background: none;
+  border: none;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 1.2rem;
+}
+
+.quick-roll-result {
+  font-family: 'Courier New', monospace;
+  font-size: 0.9rem;
+}
+
+@keyframes slideInLeft {
+  from {
+    transform: translateX(-100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+/* ==================== АНИМАЦИИ ==================== */
+@keyframes pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+  100% { transform: scale(1); }
+}
+
+.hp-pulse {
+  animation: pulse 0.3s ease;
+}
+
+/* ==================== ДЕСКТОПНЫЕ СТИЛИ ==================== */
+@media (min-width: 769px) {
+  .main-container {
+    display: grid;
+    grid-template-columns: var(--left-col-width) 1fr;
+    gap: 20px;
+  }
+  
+  .left-column {
+    position: sticky;
+    top: 60px;
+    height: calc(100vh - 80px);
+    overflow-y: auto;
+    margin-bottom: 0;
+  }
+  
+  .right-column {
+    margin-bottom: 20px;
+  }
+  
+  .mobile-nav {
+    display: none !important;
+  }
+  
+  .desktop-tabs {
+    display: flex;
+  }
+  
+  .content-section {
+    display: block;
+    opacity: 1;
+    animation: none;
+  }
+  
+  .content-section:not(.active) {
+    display: none;
+  }
+  
+  .stats-bar {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  
+  .abilities-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  .skills-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  .dice-roller {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+  }
+  
+  .quick-roll {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+  }
+  
+  .hp-quick-controls {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* ==================== МОБИЛЬНЫЕ СТИЛИ ==================== */
+@media (max-width: 768px) {
+  .header {
+    padding: 10px 12px;
+  }
+  
+  .title {
+    font-size: 1rem;
+  }
+  
+  .stats-bar {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  .abilities-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  
+  .skills-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .desktop-tabs {
+    display: none;
+  }
+  
+  .dice-roller {
+    bottom: 60px;
+    right: 8px;
+    left: 8px;
+    width: auto;
+  }
+  
+  .quick-roll {
+    bottom: 60px;
+    left: 8px;
+    right: 8px;
+    max-width: none;
+  }
+  
+  .dice-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  
+  .hp-modal-content {
+    max-width: 100%;
+    max-height: 100vh;
+    border-radius: 0;
+    padding: 16px;
+  }
+  
+  .calculator-pad {
+    gap: 8px;
+  }
+  
+  .calc-btn {
+    height: 50px;
+    font-size: 1.1rem;
+  }
+  
+  .hp-actions {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  
+  .hp-action-btn {
+    padding: 14px;
+  }
+  
+  .hp-values {
+    font-size: 1.5rem;
+    padding: 8px 16px;
+  }
+  
+  .hp-quick-controls {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .hp-quick-controls {
+    grid-template-columns: 1fr;
+  }
+  
+  .hp-quick-btn {
+    padding: 10px;
+  }
+}
+
+/* ==================== УТИЛИТЫ ==================== */
+.hidden {
+  display: none !important;
+}
+
+.flex {
+  display: flex;
+}
+
+.items-center {
+  align-items: center;
+}
+
+.justify-between {
+  justify-content: space-between;
+}
+
+.gap-2 {
+  gap: 8px;
+}
+
+.mb-2 {
+  margin-bottom: 8px;
+}
+
+.mb-3 {
+  margin-bottom: 12px;
+}
+
+.mb-4 {
+  margin-bottom: 16px;
+}
+
+.text-center {
+  text-align: center;
+}
+
+.text-sm {
+  font-size: 0.85rem;
+}
+
+.text-xs {
+  font-size: 0.75rem;
+}
+
+.text-muted {
+  color: var(--muted);
+}
+
+.text-accent {
+  color: var(--accent);
+}
+
+.scrollable {
+  overflow-y: auto;
+}
+
+.scrollable::-webkit-scrollbar {
+  width: 6px;
+}
+
+.scrollable::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 3px;
+}
+
+.scrollable::-webkit-scrollbar-thumb {
+  background: var(--accent);
+  border-radius: 3px;
+}
+</style>
+</head>
+<body>
+
+<!-- Шапка -->
+<div class="header">
+  <div class="title" id="characterName">Безымянный персонаж</div>
+  <div class="actions">
+    <button class="btn btn-sm btn-secondary" onclick="exportJSON()" title="Экспорт">
+      📥
+    </button>
+    <label class="btn btn-sm btn-secondary" style="cursor:pointer" title="Импорт">
+      <input id="fileInput" type="file" style="display:none" onchange="importJSON(event)"/>
+      📤
+    </label>
+    <button class="btn btn-sm btn-primary" onclick="toggleDiceRoller()" title="Бросить кубы">
+      🎲
+    </button>
+  </div>
+</div>
+
+<!-- Основной контейнер -->
+<div class="main-container">
+  <!-- Левая колонка (характеристики) -->
+  <div class="left-column">
+    <!-- Статистика -->
+    <div class="stats-bar">
+      <div class="stat-item" onclick="editStat('level')">
+        <div class="stat-value" id="levelValue">1</div>
+        <div class="stat-label">Уровень</div>
+      </div>
+      <div class="stat-item" onclick="editStat('xp')">
+        <div class="stat-value" id="xpValue">0/300</div>
+        <div class="stat-label">Опыт</div>
+      </div>
+      <div class="stat-item" onclick="editStat('speed')">
+        <div class="stat-value" id="speedValue">25</div>
+        <div class="stat-label">Скорость</div>
+      </div>
+      <div class="stat-item" onclick="editStat('ac')">
+        <div class="stat-value" id="acValue">10</div>
+        <div class="stat-label">КД</div>
+      </div>
+    </div>
+
+    <!-- HP Display -->
+    <div class="hp-display-container">
+      <div class="hp-display">
+        <div class="hp-values" onclick="openHpCalculator()">
+          <span class="hp-current" id="displayCurrentHP">15</span>
+          <span class="hp-separator">/</span>
+          <span class="hp-max" id="displayMaxHP">20</span>
+          <span class="hp-temp hidden" id="displayTempHP"></span>
+        </div>
+        
+        <div class="hp-quick-controls">
+          <button class="hp-quick-btn heal" onclick="quickHeal(1)">+1</button>
+          <button class="hp-quick-btn damage" onclick="quickDamage(1)">-1</button>
+          <button class="hp-quick-btn temp" onclick="addTempHP(5)">+5 Вр.</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Старые настройки хитов (скрыты) -->
+    <div class="hp-settings-old">
+      <div class="hp-title">Настройки хитов</div>
+      <div class="hp-controls">
+        <input type="text" class="hp-input" id="hitDice" placeholder="Кость хитов" value="1d8">
+        <input type="number" class="hp-input" id="hpBonus" placeholder="Бонус" value="0">
+        <button class="hp-btn" onclick="healDamage(1)">+1</button>
+        <button class="hp-btn" onclick="takeDamage(1)">-1</button>
+      </div>
+    </div>
+
+    <!-- Характеристики -->
+    <div class="content-section active" id="section-stats">
+      <div class="section-title">Характеристики</div>
+      <div class="abilities-grid" id="abilitiesContainer"></div>
+      
+      <div class="section-title">Спасброски</div>
+      <div class="saves-grid" id="savesContainer"></div>
+    </div>
+  </div>
+
+  <!-- Правая колонка (контент) -->
+  <div class="right-column">
+    <!-- Десктопные вкладки -->
+    <div class="desktop-tabs">
+      <button class="desktop-tab active" data-section="skills" onclick="openSection('skills', true)">Навыки</button>
+      <button class="desktop-tab" data-section="attacks" onclick="openSection('attacks', true)">Атаки</button>
+      <button class="desktop-tab" data-section="abilities" onclick="openSection('abilities', true)">Способности</button>
+      <button class="desktop-tab" data-section="equipment" onclick="openSection('equipment', true)">Снаряжение</button>
+      <button class="desktop-tab" data-section="spells" onclick="openSection('spells', true)">Заклинания</button>
+      <button class="desktop-tab" data-section="notes" onclick="openSection('notes', true)">Заметки</button>
+    </div>
+
+    <!-- Секция навыков -->
+    <div class="content-section active" id="section-skills">
+      <div class="section-title">Навыки</div>
+      <div class="skills-grid" id="skillsList"></div>
+    </div>
+
+    <!-- Секция атак -->
+    <div class="content-section" id="section-attacks">
+      <div class="section-title">Атаки и оружие</div>
+      <div class="card">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Цель КД</label>
+            <input type="number" class="input input-small" id="targetAC" placeholder="КД цели">
+          </div>
+        </div>
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Название</label>
+            <input type="text" class="input" id="weaponName" placeholder="Название оружия">
+          </div>
+        </div>
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Владение</label>
+            <select class="select" id="weaponRank">
+              <option value="Untrained">Необучен</option>
+              <option value="Trained" selected>Обучен</option>
+              <option value="Expert">Эксперт</option>
+              <option value="Master">Мастер</option>
+              <option value="Legendary">Легендарный</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Урон</label>
+            <input type="text" class="input" id="weaponDamage" placeholder="1d8+2">
+          </div>
+        </div>
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Мод.</label>
+            <select class="select" id="weaponMod">
+              <option value="STR">Сила</option>
+              <option value="DEX">Ловкость</option>
+              <option value="flat">Фикс.</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Бонус</label>
+            <input type="number" class="input input-small" id="weaponFlat" value="0">
+          </div>
+          <button class="btn btn-primary" onclick="addWeapon()">Добавить</button>
+        </div>
+        
+        <div class="weapons-list" id="weaponsList"></div>
+      </div>
+    </div>
+
+    <!-- Секция способностей -->
+    <div class="content-section" id="section-abilities">
+      <div class="section-title">Дополнительные способности</div>
+      <div class="abilities-container">
+        <div class="ability-section">
+          <div class="ability-section-title">Способности класса</div>
+          <textarea class="textarea" id="classAbilities" placeholder="Опишите способности вашего класса..."></textarea>
+        </div>
+        <div class="ability-section">
+          <div class="ability-section-title">Способности расы</div>
+          <textarea class="textarea" id="raceAbilities" placeholder="Опишите расовые способности..."></textarea>
+        </div>
+        <div class="ability-section">
+          <div class="ability-section-title">Черты</div>
+          <textarea class="textarea" id="traits" placeholder="Опишите черты персонажа..."></textarea>
+        </div>
+        <div class="ability-section">
+          <div class="ability-section-title">Мультикласс/Прочее</div>
+          <textarea class="textarea" id="multiclassAbilities" placeholder="Дополнительные способности..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- Секция снаряжения -->
+    <div class="content-section" id="section-equipment">
+      <div class="section-title">Снаряжение и сокровища</div>
+      <div class="equipment-container">
+        <div class="equipment-section">
+          <div class="equipment-section-title">Снаряжение</div>
+          <textarea class="textarea" id="equipment" placeholder="Опишите ваше снаряжение: оружие, доспехи, инструменты..."></textarea>
+        </div>
+        <div class="equipment-section">
+          <div class="equipment-section-title">Сокровища</div>
+          <textarea class="textarea" id="treasure" placeholder="Монеты, драгоценности, артефакты..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- Секция заклинаний -->
+    <div class="content-section" id="section-spells">
+      <div class="section-title">Заклинания</div>
+      <div class="spells-container" id="spellsContainer"></div>
+    </div>
+
+    <!-- Секция заметок -->
+    <div class="content-section" id="section-notes">
+      <div class="section-title">Заметки</div>
+      <div class="card">
+        <textarea class="textarea" id="notes" style="min-height: 200px;" placeholder="Личность, цели, заметки, история..."></textarea>
+      </div>
+      
+      <div class="section-title">История бросков</div>
+      <div class="log" id="log"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Мобильная навигация -->
+<div class="mobile-nav">
+  <button class="nav-btn active" data-section="stats" onclick="openSection('stats', false)">
+    📊
+    <span>Характеристики</span>
+  </button>
+  <button class="nav-btn" data-section="skills" onclick="openSection('skills', false)">
+    🎯
+    <span>Навыки</span>
+  </button>
+  <button class="nav-btn" data-section="attacks" onclick="openSection('attacks', false)">
+    ⚔️
+    <span>Атаки</span>
+  </button>
+  <button class="nav-btn" data-section="abilities" onclick="openSection('abilities', false)">
+    🌟
+    <span>Способности</span>
+  </button>
+  <button class="nav-btn" data-section="equipment" onclick="openSection('equipment', false)">
+    🎒
+    <span>Снаряжение</span>
+  </button>
+  <button class="nav-btn" data-section="spells" onclick="openSection('spells', false)">
+    🔮
+    <span>Заклинания</span>
+  </button>
+  <button class="nav-btn" data-section="notes" onclick="openSection('notes', false)">
+    📝
+    <span>Заметки</span>
+  </button>
+</div>
+
+<!-- Модальное окно редактирования оружия -->
+<div class="edit-modal" id="editWeaponModal">
+  <div class="edit-modal-content">
+    <div class="edit-modal-header">
+      <h3 class="edit-modal-title">Редактировать оружие</h3>
+      <button class="edit-modal-close" onclick="closeEditModal()">&times;</button>
+    </div>
+    
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Название</label>
+        <input type="text" class="input" id="editWeaponName">
+      </div>
+    </div>
+    
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Владение</label>
+        <select class="select" id="editWeaponRank">
+          <option value="Untrained">Необучен</option>
+          <option value="Trained">Обучен</option>
+          <option value="Expert">Эксперт</option>
+          <option value="Master">Мастер</option>
+          <option value="Legendary">Легендарный</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Урон</label>
+        <input type="text" class="input" id="editWeaponDamage">
+      </div>
+    </div>
+    
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Мод.</label>
+        <select class="select" id="editWeaponMod">
+          <option value="STR">Сила</option>
+          <option value="DEX">Ловкость</option>
+          <option value="flat">Фикс.</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Бонус</label>
+        <input type="number" class="input input-small" id="editWeaponFlat">
+      </div>
+    </div>
+    
+    <div class="form-row justify-between">
+      <button class="btn btn-danger" onclick="deleteWeapon()">Удалить</button>
+      <button class="btn btn-primary" onclick="saveWeapon()">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<!-- Модальное окно калькулятора HP -->
+<div class="hp-modal" id="hpCalculatorModal">
+  <div class="hp-modal-content">
+    <div class="hp-modal-header">
+      <h2 class="hp-modal-title">Калькулятор HP</h2>
+      <button class="hp-modal-close" onclick="closeHpCalculator()">&times;</button>
+    </div>
+    
+    <!-- Текущий статус -->
+    <div class="hp-status">
+      <div class="hp-status-item">
+        <div class="hp-status-value current" id="modalCurrentHP">15</div>
+        <div class="hp-status-label">Текущие</div>
+      </div>
+      <div class="hp-status-item">
+        <div class="hp-status-value max" id="modalMaxHP">20</div>
+        <div class="hp-status-label">Максимум</div>
+      </div>
+      <div class="hp-status-item">
+        <div class="hp-status-value temp" id="modalTempHP">0</div>
+        <div class="hp-status-label">Временные</div>
+      </div>
+    </div>
+    
+    <!-- Дисплей калькулятора -->
+    <div class="calculator-display" id="calcDisplay">0</div>
+    
+    <!-- Клавиатура калькулятора -->
+    <div class="calculator-pad">
+      <button class="calc-btn number" onclick="calcInput('7')">7</button>
+      <button class="calc-btn number" onclick="calcInput('8')">8</button>
+      <button class="calc-btn number" onclick="calcInput('9')">9</button>
+      <button class="calc-btn operator" onclick="calcClear()">C</button>
+      
+      <button class="calc-btn number" onclick="calcInput('4')">4</button>
+      <button class="calc-btn number" onclick="calcInput('5')">5</button>
+      <button class="calc-btn number" onclick="calcInput('6')">6</button>
+      <button class="calc-btn operator" onclick="calcInput('+')">+</button>
+      
+      <button class="calc-btn number" onclick="calcInput('1')">1</button>
+      <button class="calc-btn number" onclick="calcInput('2')">2</button>
+      <button class="calc-btn number" onclick="calcInput('3')">3</button>
+      <button class="calc-btn operator" onclick="calcInput('-')">-</button>
+      
+      <button class="calc-btn number" onclick="calcInput('0')">0</button>
+      <button class="calc-btn number" onclick="calcInput('00')">00</button>
+      <button class="calc-btn clear" onclick="calcBackspace()">⌫</button>
+      <button class="calc-btn operator" onclick="calcInput('/')">/</button>
+    </div>
+    
+    <!-- Кнопки действий -->
+    <div class="hp-actions">
+      <button class="hp-action-btn damage" onclick="applyDamage()">
+        <span>УРОН</span>
+      </button>
+      <button class="hp-action-btn heal" onclick="applyHealing()">
+        <span>ЛЕЧЕНИЕ</span>
+      </button>
+      <button class="hp-action-btn temp" onclick="applyTempHP()">
+        <span>ВРЕМЕННЫЕ</span>
+      </button>
+    </div>
+    
+    <!-- Настройки HP -->
+    <div class="hp-modal-settings">
+      <div class="hp-modal-settings-header">
+        <h3 class="hp-modal-settings-title">Настройки здоровья</h3>
+        <button class="hp-modal-settings-btn" onclick="toggleHpSettings()">
+          ⚙️
+        </button>
+      </div>
+      
+      <div class="hp-modal-settings-content" id="hpSettingsContent">
+        <div class="hp-modal-settings-row">
+          <label class="hp-modal-settings-label">
+            <span>Текущие HP</span>
+            <input type="number" class="hp-modal-settings-input" id="settingsCurrentHP" min="0">
+          </label>
+        </div>
+        
+        <div class="hp-modal-settings-row">
+          <label class="hp-modal-settings-label">
+            <span>Максимальные HP</span>
+            <input type="number" class="hp-modal-settings-input" id="settingsMaxHP" min="1">
+          </label>
+        </div>
+        
+        <div class="hp-modal-settings-row">
+          <label class="hp-modal-settings-label">
+            <span>Временные HP</span>
+            <input type="number" class="hp-modal-settings-input" id="settingsTempHP" min="0">
+          </label>
+        </div>
+        
+        <div class="hp-modal-settings-actions">
+          <button class="hp-modal-settings-cancel" onclick="cancelHpSettings()">Отмена</button>
+          <button class="hp-modal-settings-save" onclick="saveHpSettings()">Сохранить</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Броски кубов -->
+<div class="dice-roller" id="diceRoller">
+  <div class="dice-header">
+    <h3 class="dice-title">Бросок кубов</h3>
+    <button class="dice-close" onclick="toggleDiceRoller()">&times;</button>
+  </div>
+  
+  <div class="dice-grid">
+    <div class="dice-btn" onclick="addDiceToPool('d4')">
+      <div class="dice-icon">d4</div>
+      <div class="dice-label">К4</div>
+    </div>
+    <div class="dice-btn" onclick="addDiceToPool('d6')">
+      <div class="dice-icon">d6</div>
+      <div class="dice-label">К6</div>
+    </div>
+    <div class="dice-btn" onclick="addDiceToPool('d8')">
+      <div class="dice-icon">d8</div>
+      <div class="dice-label">К8</div>
+    </div>
+    <div class="dice-btn" onclick="addDiceToPool('d10')">
+      <div class="dice-icon">d10</div>
+      <div class="dice-label">К10</div>
+    </div>
+    <div class="dice-btn" onclick="addDiceToPool('d12')">
+      <div class="dice-icon">d12</div>
+      <div class="dice-label">К12</div>
+    </div>
+    <div class="dice-btn" onclick="addDiceToPool('d20')">
+      <div class="dice-icon">d20</div>
+      <div class="dice-label">К20</div>
+    </div>
+    <div class="dice-btn" onclick="addDiceToPool('d100')">
+      <div class="dice-icon">d100</div>
+      <div class="dice-label">К100</div>
+    </div>
+    <div class="dice-btn" onclick="clearDicePool()" style="background: rgba(255, 122, 122, 0.1);">
+      <div class="dice-icon">×</div>
+      <div class="dice-label">Очистить</div>
+    </div>
+  </div>
+  
+  <div class="dice-controls">
+    <input type="number" class="dice-count" id="diceCount" value="1" min="1">
+    <input type="number" class="dice-modifier" id="diceModifier" value="0" placeholder="Модификатор">
+    <button class="btn btn-primary btn-sm" onclick="rollDicePool()">Бросить</button>
+  </div>
+  
+  <div class="roll-result" id="diceResult" style="display: none;">
+    <div class="roll-expression" id="rollExpression"></div>
+    <div class="roll-total" id="rollTotal"></div>
+  </div>
+</div>
+
+<!-- Быстрые результаты -->
+<div class="quick-roll" id="quickRoll">
+  <div class="quick-roll-header">
+    <div class="quick-roll-title" id="quickRollTitle"></div>
+    <button class="quick-roll-close" onclick="hideQuickRoll()">&times;</button>
+  </div>
+  <div class="quick-roll-result" id="quickRollResult"></div>
+</div>
+
+<script>
+// ==================== КОНСТАНТЫ ====================
+const SKILLS_PF2E = [
+  {key: "Acrobatics", label: "Акробатика", ability: "DEX"},
+  {key: "Arcana", label: "Магия", ability: "INT"},
+  {key: "Athletics", label: "Атлетика", ability: "STR"},
+  {key: "Crafting", label: "Ремесло", ability: "INT"},
+  {key: "Deception", label: "Обман", ability: "CHA"},
+  {key: "Diplomacy", label: "Дипломатия", ability: "CHA"},
+  {key: "Intimidation", label: "Запугивание", ability: "CHA"},
+  {key: "Lore", label: "Знания", ability: "INT"},
+  {key: "Medicine", label: "Медицина", ability: "WIS"},
+  {key: "Nature", label: "Природа", ability: "WIS"},
+  {key: "Occultism", label: "Оккультизм", ability: "INT"},
+  {key: "Performance", label: "Выступление", ability: "CHA"},
+  {key: "Religion", label: "Религия", ability: "WIS"},
+  {key: "Society", label: "Общество", ability: "INT"},
+  {key: "Stealth", label: "Скрытность", ability: "DEX"},
+  {key: "Survival", label: "Выживание", ability: "WIS"},
+  {key: "Thievery", label: "Воровство", ability: "DEX"},
+  {key: "Perception", label: "Внимательность", ability: "WIS"}
+];
+
+const SKILL_CATEGORIES = {
+  "Сила": ["Athletics"],
+  "Ловкость": ["Acrobatics", "Stealth", "Thievery"],
+  "Телосложение": [],
+  "Интеллект": ["Arcana", "Crafting", "Lore", "Occultism", "Society"],
+  "Мудрость": ["Medicine", "Nature", "Religion", "Survival", "Perception"],
+  "Харизма": ["Deception", "Diplomacy", "Intimidation", "Performance"]
+};
+
+const PROF_RANKS = [
+  {value: "Untrained", label: "Необучен"},
+  {value: "Trained", label: "Обучен"},
+  {value: "Expert", label: "Эксперт"},
+  {value: "Master", label: "Мастер"},
+  {value: "Legendary", label: "Легендарный"}
+];
+
+const PROF_BONUS = {
+  "Untrained": 0,
+  "Trained": 2,
+  "Expert": 4,
+  "Master": 6,
+  "Legendary": 8
+};
+
+const SPELL_LEVELS = [
+  {level: 0, label: "Фокусы/Кантрипы"},
+  {level: 1, label: "1 круг"},
+  {level: 2, label: "2 круг"},
+  {level: 3, label: "3 круг"},
+  {level: 4, label: "4 круг"},
+  {level: 5, label: "5 круг"},
+  {level: 6, label: "6 круг"},
+  {level: 7, label: "7 круг"},
+  {level: 8, label: "8 круг"},
+  {level: 9, label: "9 круг"}
+];
+
+// ==================== СОСТОЯНИЕ ====================
+let state = {
+  name: "Безымянный персонаж",
+  level: 1,
+  xp: {current: 0, next: 300},
+  speed: 25,
+  ac: 10,
+  hp: {
+    current: 15,
+    max: 20,
+    temp: 0,
+    hitDice: "1d8",
+    bonus: 0
+  },
+  abilities: {
+    STR: 10, DEX: 10, CON: 10,
+    INT: 10, WIS: 10, CHA: 10
+  },
+  skills: {},
+  saves: {
+    Fortitude: {rank: "Untrained", bonus: 0},
+    Reflex: {rank: "Untrained", bonus: 0},
+    Will: {rank: "Untrained", bonus: 0}
+  },
+  weapons: [],
+  abilitiesText: {
+    class: "",
+    race: "",
+    traits: "",
+    multiclass: ""
+  },
+  equipment: {
+    gear: "",
+    treasure: ""
+  },
+  spells: {},
+  notes: ""
+};
+
+let dicePool = [];
+let editingWeaponId = null;
+let currentSection = 'stats';
+let isMobile = window.innerWidth <= 768;
+
+// ==================== HP КАЛЬКУЛЯТОР ====================
+let calcValue = '0';
+let hpSettingsVisible = false;
+
+function updateHpDisplay() {
+  // Обновляем основное отображение
+  document.getElementById('displayCurrentHP').textContent = state.hp.current;
+  document.getElementById('displayMaxHP').textContent = state.hp.max;
+  
+  // Обновляем временные хиты (если есть)
+  const tempDisplay = document.getElementById('displayTempHP');
+  if (state.hp.temp > 0) {
+    tempDisplay.textContent = `(${state.hp.temp})`;
+    tempDisplay.classList.remove('hidden');
+  } else {
+    tempDisplay.classList.add('hidden');
+  }
+  
+  // Обновляем модальное окно
+  document.getElementById('modalCurrentHP').textContent = state.hp.current;
+  document.getElementById('modalMaxHP').textContent = state.hp.max;
+  document.getElementById('modalTempHP').textContent = state.hp.temp;
+  
+  // Анимация пульсации
+  const hpDisplay = document.querySelector('.hp-values');
+  hpDisplay.classList.remove('hp-pulse');
+  void hpDisplay.offsetWidth;
+  hpDisplay.classList.add('hp-pulse');
+  
+  saveState();
+}
+
+function applyDamage(amount) {
+  const damage = amount || parseInt(calcValue) || 0;
+  if (damage <= 0) return;
+  
+  // Сначала тратим временные хиты
+  if (state.hp.temp > 0) {
+    if (damage <= state.hp.temp) {
+      state.hp.temp -= damage;
+    } else {
+      const remainingDamage = damage - state.hp.temp;
+      state.hp.temp = 0;
+      state.hp.current = Math.max(0, state.hp.current - remainingDamage);
+    }
+  } else {
+    state.hp.current = Math.max(0, state.hp.current - damage);
+  }
+  
+  updateHpDisplay();
+  resetCalculator();
+  log(`Получен урон ${damage}. Текущие HP: ${state.hp.current}/${state.hp.max}${state.hp.temp > 0 ? `(${state.hp.temp})` : ''}`);
+}
+
+function applyHealing(amount) {
+  const healing = amount || parseInt(calcValue) || 0;
+  if (healing <= 0) return;
+  
+  state.hp.current = Math.min(state.hp.max, state.hp.current + healing);
+  
+  updateHpDisplay();
+  resetCalculator();
+  log(`Исцеление ${healing}. Текущие HP: ${state.hp.current}/${state.hp.max}${state.hp.temp > 0 ? `(${state.hp.temp})` : ''}`);
+}
+
+function applyTempHP(amount) {
+  const temp = amount || parseInt(calcValue) || 0;
+  if (temp <= 0) return;
+  
+  // Временные хиты не складываются, берётся большее значение
+  state.hp.temp = Math.max(state.hp.temp, temp);
+  
+  updateHpDisplay();
+  resetCalculator();
+  log(`Добавлены временные HP ${temp}. Всего временных: ${state.hp.temp}`);
+}
+
+// Быстрые действия
+function quickHeal(amount) {
+  applyHealing(amount);
+}
+
+function quickDamage(amount) {
+  applyDamage(amount);
+}
+
+function addTempHP(amount) {
+  applyTempHP(amount);
+}
+
+// Калькулятор
+function calcInput(value) {
+  if (calcValue === '0' && value !== '00') {
+    calcValue = value;
+  } else {
+    calcValue += value;
+  }
+  
+  // Ограничиваем длину
+  if (calcValue.length > 10) {
+    calcValue = calcValue.substring(0, 10);
+  }
+  
+  updateCalcDisplay();
+}
+
+function calcClear() {
+  calcValue = '0';
+  updateCalcDisplay();
+}
+
+function calcBackspace() {
+  if (calcValue.length > 1) {
+    calcValue = calcValue.slice(0, -1);
+  } else {
+    calcValue = '0';
+  }
+  updateCalcDisplay();
+}
+
+function updateCalcDisplay() {
+  document.getElementById('calcDisplay').textContent = formatNumber(calcValue);
+}
+
+function formatNumber(value) {
+  return value.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+}
+
+function resetCalculator() {
+  calcValue = '0';
+  updateCalcDisplay();
+}
+
+// Настройки HP
+function toggleHpSettings() {
+  const settingsContent = document.getElementById('hpSettingsContent');
+  hpSettingsVisible = !hpSettingsVisible;
+  
+  if (hpSettingsVisible) {
+    settingsContent.classList.add('active');
+    
+    // Заполняем поля текущими значениями
+    document.getElementById('settingsCurrentHP').value = state.hp.current;
+    document.getElementById('settingsMaxHP').value = state.hp.max;
+    document.getElementById('settingsTempHP').value = state.hp.temp;
+  } else {
+    settingsContent.classList.remove('active');
+  }
+}
+
+function saveHpSettings() {
+  const current = parseInt(document.getElementById('settingsCurrentHP').value) || 0;
+  const max = parseInt(document.getElementById('settingsMaxHP').value) || 1;
+  const temp = parseInt(document.getElementById('settingsTempHP').value) || 0;
+  
+  // Валидация
+  if (current < 0) {
+    alert('Текущие HP не могут быть отрицательными');
+    return;
+  }
+  
+  if (max < 1) {
+    alert('Максимальные HP должны быть хотя бы 1');
+    return;
+  }
+  
+  if (current > max) {
+    const confirm = window.confirm('Текущие HP больше максимальных. Установить текущие равными максимальным?');
+    if (confirm) {
+      state.hp.current = max;
+    } else {
+      return;
+    }
+  } else {
+    state.hp.current = current;
+  }
+  
+  state.hp.max = max;
+  state.hp.temp = Math.max(0, temp);
+  
+  updateHpDisplay();
+  toggleHpSettings();
+  resetCalculator();
+  
+  log(`Настройки HP обновлены: ${state.hp.current}/${state.hp.max}${state.hp.temp > 0 ? `(${state.hp.temp})` : ''}`);
+}
+
+function cancelHpSettings() {
+  toggleHpSettings();
+  resetCalculator();
+}
+
+// Управление модальным окном
+function openHpCalculator() {
+  document.getElementById('hpCalculatorModal').classList.add('active');
+  resetCalculator();
+  updateHpDisplay();
+}
+
+function closeHpCalculator() {
+  document.getElementById('hpCalculatorModal').classList.remove('active');
+  hpSettingsVisible = false;
+  document.getElementById('hpSettingsContent').classList.remove('active');
+}
+
+// ==================== НАВИГАЦИЯ ====================
+function openSection(sectionId, fromDesktop = false) {
+  const isMobileDevice = window.innerWidth <= 768;
+  
+  document.querySelectorAll('.content-section').forEach(section => {
+    section.classList.remove('active');
+  });
+  
+  if (isMobileDevice) {
+    const leftColumn = document.querySelector('.left-column');
+    if (sectionId === 'stats') {
+      leftColumn.classList.add('active');
+      document.getElementById('section-stats').classList.add('active');
+    } else {
+      leftColumn.classList.remove('active');
+      document.getElementById(`section-${sectionId}`).classList.add('active');
+    }
+  } else {
+    document.getElementById(`section-${sectionId}`).classList.add('active');
+  }
+  
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.classList.remove('active');
+    if (btn.dataset.section === sectionId) {
+      btn.classList.add('active');
+    }
+  });
+  
+  document.querySelectorAll('.desktop-tab').forEach(tab => {
+    tab.classList.remove('active');
+    if (tab.dataset.section === sectionId) {
+      tab.classList.add('active');
+    }
+  });
+  
+  currentSection = sectionId;
+  saveState();
+}
+
+// ==================== УТИЛИТЫ ====================
+function abilityMod(score) {
+  return Math.floor((score - 10) / 2);
+}
+
+function proficiencyBonus(level, rank) {
+  if (!rank || rank === "Untrained") return 0;
+  return level + PROF_BONUS[rank];
+}
+
+function calculateSkillTotal(skillKey) {
+  const skill = SKILLS_PF2E.find(s => s.key === skillKey);
+  if (!skill) return 0;
+  
+  const entry = state.skills[skillKey] || {rank: "Untrained", bonus: 0};
+  const ability = abilityMod(state.abilities[skill.ability]);
+  const proficiency = proficiencyBonus(state.level, entry.rank);
+  const bonus = entry.bonus || 0;
+  
+  return ability + proficiency + bonus;
+}
+
+function id() {
+  return Date.now().toString(36) + Math.random().toString(36).substr(2);
+}
+
+function log(message) {
+  const logElement = document.getElementById("log");
+  const entry = document.createElement("div");
+  entry.className = "log-entry";
+  
+  const time = new Date().toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'});
+  entry.innerHTML = `
+    <span class="log-time">${time}</span>
+    <span class="log-message">${message}</span>
+  `;
+  
+  logElement.prepend(entry);
+  
+  const entries = logElement.querySelectorAll('.log-entry');
+  if (entries.length > 20) {
+    entries[entries.length - 1].remove();
+  }
+}
+
+function showQuickRoll(title, result) {
+  const quickRoll = document.getElementById("quickRoll");
+  const titleElement = document.getElementById("quickRollTitle");
+  const resultElement = document.getElementById("quickRollResult");
+  
+  titleElement.textContent = title;
+  resultElement.textContent = result;
+  
+  quickRoll.classList.add("active");
+  
+  setTimeout(() => {
+    quickRoll.classList.remove("active");
+  }, 5000);
+}
+
+function hideQuickRoll() {
+  document.getElementById("quickRoll").classList.remove("active");
+}
+
+// ==================== ИНИЦИАЛИЗАЦИЯ ИНТЕРФЕЙСА ====================
+function initUI() {
+  initAbilities();
+  initSkills();
+  initSaves();
+  initSpells();
+  loadState();
+  setupEventListeners();
+  updateCharacterName();
+  updateStats();
+  updateHpDisplay();
+  renderWeapons();
+  
+  if (window.innerWidth <= 768) {
+    openSection('stats', false);
+  } else {
+    openSection('skills', true);
+  }
+}
+
+function initAbilities() {
+  const container = document.getElementById("abilitiesContainer");
+  container.innerHTML = "";
+  
+  const abilities = [
+    {key: "STR", label: "Сила"},
+    {key: "DEX", label: "Ловкость"},
+    {key: "CON", label: "Телосл."},
+    {key: "INT", label: "Интеллект"},
+    {key: "WIS", label: "Мудрость"},
+    {key: "CHA", label: "Харизма"}
+  ];
+  
+  abilities.forEach(ability => {
+    const card = document.createElement("div");
+    card.className = "ability-card";
+    card.innerHTML = `
+      <div class="ability-score" id="ab_${ability.key}">${state.abilities[ability.key]}</div>
+      <div class="ability-label">${ability.label}</div>
+      <div class="ability-mod" id="abmod_${ability.key}">${abilityMod(state.abilities[ability.key]) >= 0 ? '+' : ''}${abilityMod(state.abilities[ability.key])}</div>
+    `;
+    
+    card.addEventListener("click", () => {
+      const newValue = prompt(`Введите значение ${ability.label}:`, state.abilities[ability.key]);
+      if (newValue && !isNaN(newValue)) {
+        state.abilities[ability.key] = parseInt(newValue);
+        updateUI();
+        updateStats();
+      }
+    });
+    
+    container.appendChild(card);
+  });
+}
+
+function initSkills() {
+  const container = document.getElementById("skillsList");
+  container.innerHTML = "";
+  
+  Object.entries(SKILL_CATEGORIES).forEach(([category, skillKeys]) => {
+    const categoryDiv = document.createElement("div");
+    categoryDiv.className = "skill-category";
+    
+    const categoryTitle = document.createElement("div");
+    categoryTitle.className = "category-title";
+    categoryTitle.textContent = category;
+    categoryDiv.appendChild(categoryTitle);
+    
+    const skillsContainer = document.createElement("div");
+    skillsContainer.className = "category-skills";
+    
+    if (skillKeys.length > 0) {
+      skillKeys.forEach(skillKey => {
+        const skill = SKILLS_PF2E.find(s => s.key === skillKey);
+        if (skill) {
+          if (!state.skills[skill.key]) {
+            state.skills[skill.key] = {rank: "Untrained", bonus: 0};
+          }
+          
+          const entry = state.skills[skill.key];
+          const total = calculateSkillTotal(skill.key);
+          
+          const skillElement = document.createElement("div");
+          skillElement.className = "skill-item";
+          skillElement.innerHTML = `
+            <div class="skill-info">
+              <div class="skill-name">${skill.label}</div>
+              <div class="skill-ability">${skill.ability}</div>
+            </div>
+            <div class="skill-controls">
+              <select class="select" data-skill="${skill.key}" style="width: 100px; font-size: 0.8rem;">
+                ${PROF_RANKS.map(rank => 
+                  `<option value="${rank.value}" ${entry.rank === rank.value ? 'selected' : ''}>${rank.label}</option>`
+                ).join('')}
+              </select>
+              <input type="number" class="input input-small" data-skill="${skill.key}-bonus" value="${entry.bonus || 0}" style="width: 50px; font-size: 0.8rem;">
+              <div class="skill-total">${total >= 0 ? '+' : ''}${total}</div>
+              <button class="btn btn-secondary btn-sm" onclick="rollSkill('${skill.key}')" title="Бросить">
+                🎲
+              </button>
+            </div>
+          `;
+          
+          skillsContainer.appendChild(skillElement);
+        }
+      });
+    }
+    
+    categoryDiv.appendChild(skillsContainer);
+    container.appendChild(categoryDiv);
+  });
+}
+
+function initSaves() {
+  const container = document.getElementById("savesContainer");
+  container.innerHTML = "";
+  
+  const saves = [
+    {key: "Fortitude", label: "Стойкость", ability: "CON"},
+    {key: "Reflex", label: "Рефлексы", ability: "DEX"},
+    {key: "Will", label: "Воля", ability: "WIS"}
+  ];
+  
+  saves.forEach(save => {
+    if (!state.saves[save.key]) {
+      state.saves[save.key] = {rank: "Untrained", bonus: 0};
+    }
+    
+    const entry = state.saves[save.key];
+    const ability = abilityMod(state.abilities[save.ability]);
+    const proficiency = proficiencyBonus(state.level, entry.rank);
+    const total = ability + proficiency + (entry.bonus || 0);
+    
+    const saveElement = document.createElement("div");
+    saveElement.className = "save-item";
+    saveElement.innerHTML = `
+      <div class="save-info">
+        <div class="save-name">${save.label}</div>
+        <div class="save-ability">${save.ability}</div>
+      </div>
+      <div class="save-controls">
+        <select class="select" data-save="${save.key}" style="width: 100px; font-size: 0.8rem;">
+          ${PROF_RANKS.map(rank => 
+            `<option value="${rank.value}" ${entry.rank === rank.value ? 'selected' : ''}>${rank.label}</option>`
+          ).join('')}
+        </select>
+        <input type="number" class="input input-small" data-save="${save.key}-bonus" value="${entry.bonus || 0}" style="width: 50px; font-size: 0.8rem;">
+        <div class="save-total">${total >= 0 ? '+' : ''}${total}</div>
+        <button class="btn btn-secondary btn-sm" onclick="rollSave('${save.key}')" title="Бросить">
+          🎲
+        </button>
+      </div>
+    `;
+    
+    container.appendChild(saveElement);
+  });
+}
+
+function initSpells() {
+  const container = document.getElementById("spellsContainer");
+  container.innerHTML = "";
+  
+  SPELL_LEVELS.forEach(spellLevel => {
+    const levelId = `spells_level_${spellLevel.level}`;
+    if (!state.spells[levelId]) {
+      state.spells[levelId] = "";
+    }
+    
+    const spellElement = document.createElement("div");
+    spellElement.className = "spell-level";
+    spellElement.innerHTML = `
+      <div class="spell-level-title">${spellLevel.label}</div>
+      <textarea id="${levelId}" class="textarea" placeholder="Название заклинания, описание, характеристики...">${state.spells[levelId]}</textarea>
+    `;
+    
+    container.appendChild(spellElement);
+  });
+}
+
+// ==================== ОБНОВЛЕНИЕ ИНТЕРФЕЙСА ====================
+function updateUI() {
+  ["STR", "DEX", "CON", "INT", "WIS", "CHA"].forEach(ability => {
+    const element = document.getElementById(`abmod_${ability}`);
+    if (element) {
+      const mod = abilityMod(state.abilities[ability]);
+      element.textContent = `${mod >= 0 ? '+' : ''}${mod}`;
+    }
+  });
+  
+  SKILLS_PF2E.forEach(skill => {
+    const total = calculateSkillTotal(skill.key);
+    const totalElement = document.querySelector(`[data-skill="${skill.key}"]`)?.closest('.skill-item')?.querySelector('.skill-total');
+    if (totalElement) {
+      totalElement.textContent = `${total >= 0 ? '+' : ''}${total}`;
+    }
+  });
+  
+  ["Fortitude", "Reflex", "Will"].forEach(save => {
+    const ability = save === "Fortitude" ? "CON" : save === "Reflex" ? "DEX" : "WIS";
+    const entry = state.saves[save] || {rank: "Untrained", bonus: 0};
+    const abilityModifier = abilityMod(state.abilities[ability]);
+    const proficiency = proficiencyBonus(state.level, entry.rank);
+    const total = abilityModifier + proficiency + (entry.bonus || 0);
+    
+    const totalElement = document.querySelector(`[data-save="${save}"]`)?.closest('.save-item')?.querySelector('.save-total');
+    if (totalElement) {
+      totalElement.textContent = `${total >= 0 ? '+' : ''}${total}`;
+    }
+  });
+  
+  saveState();
+}
+
+function updateCharacterName() {
+  const nameElement = document.getElementById("characterName");
+  if (nameElement) {
+    nameElement.textContent = state.name || "Безымянный персонаж";
+  }
+}
+
+function updateStats() {
+  document.getElementById("levelValue").textContent = state.level;
+  document.getElementById("xpValue").textContent = `${state.xp.current}/${state.xp.next}`;
+  document.getElementById("speedValue").textContent = state.speed;
+  document.getElementById("acValue").textContent = state.ac;
+}
+
+function editStat(stat) {
+  let currentValue, promptText;
+  
+  switch(stat) {
+    case 'level':
+      currentValue = state.level;
+      promptText = 'Введите уровень персонажа:';
+      break;
+    case 'xp':
+      currentValue = `${state.xp.current}/${state.xp.next}`;
+      promptText = 'Введите опыт в формате "текущий/до_следующего":';
+      break;
+    case 'speed':
+      currentValue = state.speed;
+      promptText = 'Введите скорость:';
+      break;
+    case 'ac':
+      currentValue = state.ac;
+      promptText = 'Введите класс доспеха:';
+      break;
+  }
+  
+  const newValue = prompt(promptText, currentValue);
+  if (newValue !== null) {
+    switch(stat) {
+      case 'level':
+        state.level = parseInt(newValue) || 1;
+        break;
+      case 'xp':
+        const [current, next] = newValue.split('/');
+        state.xp.current = parseInt(current) || 0;
+        state.xp.next = parseInt(next) || 300;
+        break;
+      case 'speed':
+        state.speed = parseInt(newValue) || 25;
+        break;
+      case 'ac':
+        state.ac = parseInt(newValue) || 10;
+        break;
+    }
+    updateStats();
+    updateUI();
+  }
+}
+
+function setupEventListeners() {
+  document.getElementById("characterName")?.addEventListener("click", () => {
+    const newName = prompt("Введите имя персонажа:", state.name);
+    if (newName !== null) {
+      state.name = newName;
+      updateCharacterName();
+      saveState();
+    }
+  });
+  
+  document.querySelectorAll('[data-skill]').forEach(select => {
+    select.addEventListener("change", (e) => {
+      const skill = e.target.getAttribute("data-skill");
+      state.skills[skill].rank = e.target.value;
+      updateUI();
+    });
+  });
+  
+  document.querySelectorAll('[data-skill$="-bonus"]').forEach(input => {
+    input.addEventListener("input", (e) => {
+      const skill = e.target.getAttribute("data-skill").replace("-bonus", "");
+      state.skills[skill].bonus = parseInt(e.target.value) || 0;
+      updateUI();
+    });
+  });
+  
+  document.querySelectorAll('[data-save]').forEach(select => {
+    select.addEventListener("change", (e) => {
+      const save = e.target.getAttribute("data-save");
+      state.saves[save].rank = e.target.value;
+      updateUI();
+    });
+  });
+  
+  document.querySelectorAll('[data-save$="-bonus"]').forEach(input => {
+    input.addEventListener("input", (e) => {
+      const save = e.target.getAttribute("data-save").replace("-bonus", "");
+      state.saves[save].bonus = parseInt(e.target.value) || 0;
+      updateUI();
+    });
+  });
+  
+  document.getElementById("classAbilities")?.addEventListener("input", (e) => {
+    state.abilitiesText.class = e.target.value;
+    saveState();
+  });
+  
+  document.getElementById("raceAbilities")?.addEventListener("input", (e) => {
+    state.abilitiesText.race = e.target.value;
+    saveState();
+  });
+  
+  document.getElementById("traits")?.addEventListener("input", (e) => {
+    state.abilitiesText.traits = e.target.value;
+    saveState();
+  });
+  
+  document.getElementById("multiclassAbilities")?.addEventListener("input", (e) => {
+    state.abilitiesText.multiclass = e.target.value;
+    saveState();
+  });
+  
+  document.getElementById("equipment")?.addEventListener("input", (e) => {
+    state.equipment.gear = e.target.value;
+    saveState();
+  });
+  
+  document.getElementById("treasure")?.addEventListener("input", (e) => {
+    state.equipment.treasure = e.target.value;
+    saveState();
+  });
+  
+  SPELL_LEVELS.forEach(spellLevel => {
+    const levelId = `spells_level_${spellLevel.level}`;
+    const element = document.getElementById(levelId);
+    if (element) {
+      element.addEventListener("input", (e) => {
+        state.spells[levelId] = e.target.value;
+        saveState();
+      });
+    }
+  });
+  
+  document.getElementById("notes")?.addEventListener("input", (e) => {
+    state.notes = e.target.value;
+    saveState();
+  });
+  
+  // Закрытие модального окна HP по клику вне окна
+  document.getElementById('hpCalculatorModal').addEventListener('click', function(e) {
+    if (e.target === this) {
+      closeHpCalculator();
+    }
+  });
+  
+  // Закрытие по Escape
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' && document.getElementById('hpCalculatorModal').classList.contains('active')) {
+      closeHpCalculator();
+    }
+  });
+  
+  // Обработчики клавиш для калькулятора
+  document.addEventListener('keydown', function(e) {
+    if (!document.getElementById('hpCalculatorModal').classList.contains('active')) {
+      return;
+    }
+    
+    if (e.key >= '0' && e.key <= '9') {
+      calcInput(e.key);
+      e.preventDefault();
+    }
+    
+    if (e.key === '+' || e.key === '-' || e.key === '/') {
+      calcInput(e.key);
+      e.preventDefault();
+    }
+    
+    if (e.key === 'Backspace') {
+      calcBackspace();
+      e.preventDefault();
+    }
+    
+    if (e.key === 'Delete') {
+      calcClear();
+      e.preventDefault();
+    }
+    
+    if (e.key === 'Enter') {
+      if (document.activeElement.classList.contains('hp-action-btn')) {
+        document.activeElement.click();
+      }
+      e.preventDefault();
+    }
+  });
+}
+
+// ==================== ОРУЖИЕ ====================
+function addWeapon() {
+  const name = document.getElementById("weaponName").value.trim() || "Оружие";
+  const rank = document.getElementById("weaponRank").value;
+  const damage = document.getElementById("weaponDamage").value.trim() || "1d6";
+  const modSource = document.getElementById("weaponMod").value;
+  const flat = parseInt(document.getElementById("weaponFlat").value) || 0;
+  
+  const weapon = {
+    id: id(),
+    name,
+    rank,
+    damage,
+    modSource,
+    flat
+  };
+  
+  state.weapons.push(weapon);
+  renderWeapons();
+  
+  document.getElementById("weaponName").value = "";
+  document.getElementById("weaponDamage").value = "";
+  document.getElementById("weaponFlat").value = "0";
+  
+  log(`Добавлено оружие: ${name}`);
+}
+
+function renderWeapons() {
+  const container = document.getElementById("weaponsList");
+  container.innerHTML = "";
+  
+  state.weapons.forEach(weapon => {
+    const weaponElement = document.createElement("div");
+    weaponElement.className = "weapon-card";
+    
+    const ability = weapon.modSource === "flat" ? 0 : abilityMod(state.abilities[weapon.modSource]);
+    const proficiency = proficiencyBonus(state.level, weapon.rank);
+    const attackBonus = ability + proficiency + weapon.flat;
+    
+    weaponElement.innerHTML = `
+      <div class="weapon-header">
+        <div class="weapon-name">${weapon.name}</div>
+        <div class="weapon-actions">
+          <button class="btn btn-secondary btn-sm" onclick="rollWeaponAttack('${weapon.id}')" title="Атака">⚔️</button>
+          <button class="btn btn-secondary btn-sm" onclick="rollWeaponDamage('${weapon.id}')" title="Урон">💥</button>
+          <button class="btn btn-sm" onclick="editWeapon('${weapon.id}')" title="Редактировать">✏️</button>
+        </div>
+      </div>
+      <div class="weapon-stats">
+        <div class="weapon-stat">Владение: <span>${weapon.rank}</span></div>
+        <div class="weapon-stat">Урон: <span>${weapon.damage}</span></div>
+        <div class="weapon-stat">Атака: <span>${attackBonus >= 0 ? '+' : ''}${attackBonus}</span></div>
+      </div>
+    `;
+    
+    container.appendChild(weaponElement);
+  });
+}
+
+function editWeapon(weaponId) {
+  const weapon = state.weapons.find(w => w.id === weaponId);
+  if (!weapon) return;
+  
+  editingWeaponId = weaponId;
+  
+  document.getElementById("editWeaponName").value = weapon.name;
+  document.getElementById("editWeaponRank").value = weapon.rank;
+  document.getElementById("editWeaponDamage").value = weapon.damage;
+  document.getElementById("editWeaponMod").value = weapon.modSource;
+  document.getElementById("editWeaponFlat").value = weapon.flat;
+  
+  document.getElementById("editWeaponModal").classList.add("active");
+}
+
+function closeEditModal() {
+  document.getElementById("editWeaponModal").classList.remove("active");
+  editingWeaponId = null;
+}
+
+function saveWeapon() {
+  if (!editingWeaponId) return;
+  
+  const weapon = state.weapons.find(w => w.id === editingWeaponId);
+  if (!weapon) return;
+  
+  weapon.name = document.getElementById("editWeaponName").value.trim() || "Оружие";
+  weapon.rank = document.getElementById("editWeaponRank").value;
+  weapon.damage = document.getElementById("editWeaponDamage").value.trim() || "1d6";
+  weapon.modSource = document.getElementById("editWeaponMod").value;
+  weapon.flat = parseInt(document.getElementById("editWeaponFlat").value) || 0;
+  
+  renderWeapons();
+  closeEditModal();
+  log(`Обновлено оружие: ${weapon.name}`);
+}
+
+function deleteWeapon() {
+  if (!editingWeaponId) return;
+  
+  const weaponIndex = state.weapons.findIndex(w => w.id === editingWeaponId);
+  if (weaponIndex !== -1) {
+    const weaponName = state.weapons[weaponIndex].name;
+    state.weapons.splice(weaponIndex, 1);
+    renderWeapons();
+    closeEditModal();
+    log(`Удалено оружие: ${weaponName}`);
+  }
+}
+
+function rollWeaponAttack(weaponId) {
+  const weapon = state.weapons.find(w => w.id === weaponId);
+  if (!weapon) return;
+  
+  const targetAC = parseInt(document.getElementById("targetAC").value) || state.ac;
+  const ability = weapon.modSource === "flat" ? 0 : abilityMod(state.abilities[weapon.modSource]);
+  const proficiency = proficiencyBonus(state.level, weapon.rank);
+  const d20 = Math.floor(Math.random() * 20) + 1;
+  const total = d20 + ability + proficiency + weapon.flat;
+  
+  let degree = "Провал";
+  if (total >= targetAC + 10) degree = "Критический успех";
+  else if (total >= targetAC) degree = "Успех";
+  else if (total + 10 <= targetAC) degree = "Критический провал";
+  
+  const breakdown = `${d20} + ${ability}(${weapon.modSource}) + ${proficiency}(проф) + ${weapon.flat}(бонус) = ${total}`;
+  
+  log(`Атака ${weapon.name}: ${breakdown} vs AC ${targetAC} → ${degree}`);
+  
+  showQuickRoll(`Атака ${weapon.name}`, `${total} (${d20} + ${ability + proficiency + weapon.flat}) → ${degree}`);
+  
+  displayDiceResult(`Атака ${weapon.name}: 1d20`, [{value: d20, sides: 20}], ability + proficiency + weapon.flat);
+}
+
+function rollWeaponDamage(weaponId) {
+  const weapon = state.weapons.find(w => w.id === weaponId);
+  if (!weapon) return;
+  
+  const damageParts = weapon.damage.split(/(?=[+-])/);
+  let totalDamage = 0;
+  const rolls = [];
+  
+  damageParts.forEach(part => {
+    part = part.trim();
+    if (part.includes("d")) {
+      const cleanPart = part.replace(/[+-]/, "");
+      const [count, sides] = cleanPart.split("d").map(Number);
+      const sign = part.startsWith("-") ? -1 : 1;
+      
+      for (let i = 0; i < count; i++) {
+        const roll = Math.floor(Math.random() * sides) + 1;
+        rolls.push({
+          value: sign * roll,
+          sides: sides
+        });
+        totalDamage += sign * roll;
+      }
+    } else {
+      totalDamage += parseInt(part) || 0;
+    }
+  });
+  
+  const ability = weapon.modSource === "flat" ? 0 : abilityMod(state.abilities[weapon.modSource]);
+  totalDamage += ability + weapon.flat;
+  
+  const diceValues = rolls.map(r => r.value).join(" + ");
+  const modifier = ability + weapon.flat;
+  const breakdown = modifier !== 0 ? `${diceValues} + ${modifier} = ${totalDamage}` : `${diceValues} = ${totalDamage}`;
+  
+  log(`Урон ${weapon.name}: ${breakdown}`);
+  
+  showQuickRoll(`Урон ${weapon.name}`, `${totalDamage}`);
+  
+  if (rolls.length > 0) {
+    displayDiceResult(`Урон ${weapon.name}: ${weapon.damage}`, rolls, ability + weapon.flat);
+  }
+}
+
+// ==================== БРОСКИ КУБОВ ====================
+function toggleDiceRoller() {
+  const roller = document.getElementById("diceRoller");
+  roller.classList.toggle("active");
+}
+
+function addDiceToPool(diceType) {
+  const count = parseInt(document.getElementById("diceCount").value) || 1;
+  
+  for (let i = 0; i < count; i++) {
+    dicePool.push(diceType);
+  }
+  
+  updateDiceExpression();
+}
+
+function clearDicePool() {
+  dicePool = [];
+  updateDiceExpression();
+}
+
+function updateDiceExpression() {
+  const diceCounts = {};
+  
+  dicePool.forEach(dice => {
+    diceCounts[dice] = (diceCounts[dice] || 0) + 1;
+  });
+  
+  const parts = [];
+  Object.entries(diceCounts).forEach(([dice, qty]) => {
+    parts.push(`${qty}${dice}`);
+  });
+  
+  let expression = parts.join(" + ");
+  const modifier = parseInt(document.getElementById("diceModifier").value) || 0;
+  
+  if (modifier !== 0) {
+    if (expression) {
+      expression += ` ${modifier >= 0 ? '+' : ''}${modifier}`;
+    } else {
+      expression = modifier.toString();
+    }
+  }
+  
+  if (!expression) expression = "Выберите кубы";
+  document.getElementById("rollExpression").textContent = expression;
+}
+
+function rollDicePool() {
+  const modifier = parseInt(document.getElementById("diceModifier").value) || 0;
+  
+  if (dicePool.length === 0 && modifier === 0) {
+    alert("Выберите кубы для броска");
+    return;
+  }
+  
+  const diceGroups = {};
+  dicePool.forEach(dice => {
+    if (!diceGroups[dice]) {
+      diceGroups[dice] = 0;
+    }
+    diceGroups[dice]++;
+  });
+  
+  let total = 0;
+  const allRolls = [];
+  
+  Object.entries(diceGroups).forEach(([dice, count]) => {
+    const sides = parseInt(dice.substring(1));
+    for (let i = 0; i < count; i++) {
+      const roll = Math.floor(Math.random() * sides) + 1;
+      allRolls.push({
+        value: roll,
+        sides: sides
+      });
+      total += roll;
+    }
+  });
+  
+  total += modifier;
+  
+  const parts = [];
+  Object.entries(diceGroups).forEach(([dice, count]) => {
+    parts.push(`${count}${dice}`);
+  });
+  
+  let expression = parts.join(" + ");
+  if (modifier !== 0) {
+    expression += ` ${modifier >= 0 ? '+' : ''}${modifier}`;
+  }
+  
+  displayDiceResult(expression, allRolls, modifier);
+  
+  dicePool = [];
+  updateDiceExpression();
+}
+
+function displayDiceResult(expression, rolls, modifier) {
+  const diceResult = document.getElementById("diceResult");
+  const rollExpression = document.getElementById("rollExpression");
+  const rollTotal = document.getElementById("rollTotal");
+  
+  let diceTotal = 0;
+  let diceText = "";
+  
+  if (rolls.length > 0) {
+    diceTotal = rolls.reduce((sum, roll) => sum + roll.value, 0);
+    diceText = rolls.map(r => r.value).join(" + ");
+    
+    if (modifier !== 0) {
+      diceText += ` ${modifier >= 0 ? '+' : ''}${modifier}`;
+    }
+  } else {
+    diceTotal = modifier;
+    diceText = modifier.toString();
+  }
+  
+  rollExpression.textContent = expression;
+  rollTotal.textContent = diceTotal;
+  diceResult.style.display = "block";
+  
+  log(`Бросок: ${expression} = ${diceTotal} (${diceText})`);
+  
+  showQuickRoll("Бросок кубов", `${expression} = ${diceTotal}`);
+}
+
+// ==================== БРОСКИ НАВЫКОВ И СПАСБРОСКОВ ====================
+function rollSkill(skillKey) {
+  const skill = SKILLS_PF2E.find(s => s.key === skillKey);
+  if (!skill) return;
+  
+  const entry = state.skills[skillKey] || {rank: "Untrained", bonus: 0};
+  const ability = abilityMod(state.abilities[skill.ability]);
+  const proficiency = proficiencyBonus(state.level, entry.rank);
+  const bonus = entry.bonus || 0;
+  const d20 = Math.floor(Math.random() * 20) + 1;
+  const total = d20 + ability + proficiency + bonus;
+  
+  const breakdown = `${d20} + ${ability}(${skill.ability}) + ${proficiency}(проф) + ${bonus}(бонус) = ${total}`;
+  
+  log(`Навык ${skill.label}: ${breakdown}`);
+  
+  showQuickRoll(skill.label, `${total} (${d20} + ${ability + proficiency + bonus})`);
+  
+  displayDiceResult(`${skill.label}: 1d20`, [{value: d20, sides: 20}], ability + proficiency + bonus);
+}
+
+function rollSave(saveKey) {
+  const ability = saveKey === "Fortitude" ? "CON" : saveKey === "Reflex" ? "DEX" : "WIS";
+  const entry = state.saves[saveKey] || {rank: "Untrained", bonus: 0};
+  const abilityModifier = abilityMod(state.abilities[ability]);
+  const proficiency = proficiencyBonus(state.level, entry.rank);
+  const bonus = entry.bonus || 0;
+  const d20 = Math.floor(Math.random() * 20) + 1;
+  const total = d20 + abilityModifier + proficiency + bonus;
+  
+  const breakdown = `${d20} + ${abilityModifier}(${ability}) + ${proficiency}(проф) + ${bonus}(бонус) = ${total}`;
+  
+  log(`Спасбросок ${saveKey}: ${breakdown}`);
+  
+  showQuickRoll(saveKey, `${total} (${d20} + ${abilityModifier + proficiency + bonus})`);
+  
+  displayDiceResult(`${saveKey}: 1d20`, [{value: d20, sides: 20}], abilityModifier + proficiency + bonus);
+}
+
+// ==================== УПРАВЛЕНИЕ СОСТОЯНИЕМ ====================
+function saveState() {
+  localStorage.setItem("pf2e_character", JSON.stringify(state));
+}
+
+function loadState() {
+  const saved = localStorage.getItem("pf2e_character");
+  if (saved) {
+    try {
+      const loaded = JSON.parse(saved);
+      state = { ...state, ...loaded };
+      
+      // Проверяем, есть ли временные хиты в сохраненных данных
+      if (!state.hp.temp && state.hp.temp !== 0) {
+        state.hp.temp = 0;
+      }
+      
+      document.getElementById("classAbilities").value = state.abilitiesText.class || "";
+      document.getElementById("raceAbilities").value = state.abilitiesText.race || "";
+      document.getElementById("traits").value = state.abilitiesText.traits || "";
+      document.getElementById("multiclassAbilities").value = state.abilitiesText.multiclass || "";
+      
+      document.getElementById("equipment").value = state.equipment.gear || "";
+      document.getElementById("treasure").value = state.equipment.treasure || "";
+      
+      SPELL_LEVELS.forEach(spellLevel => {
+        const levelId = `spells_level_${spellLevel.level}`;
+        const element = document.getElementById(levelId);
+        if (element && state.spells[levelId]) {
+          element.value = state.spells[levelId];
+        }
+      });
+      
+      document.getElementById("notes").value = state.notes || "";
+      
+      Object.keys(state.abilities).forEach(ability => {
+        const element = document.getElementById(`ab_${ability}`);
+        if (element) {
+          element.textContent = state.abilities[ability];
+        }
+      });
+      
+      updateUI();
+      updateHpDisplay();
+      renderWeapons();
+      
+      log("Загружено сохранённое состояние");
+    } catch (e) {
+      console.error("Ошибка загрузки состояния:", e);
+    }
+  }
+}
+
+function exportJSON() {
+  saveState();
+  const data = JSON.stringify(state, null, 2);
+  const blob = new Blob([data], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `${state.name || "character"}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  log("Экспортировано в JSON");
+}
+
+function importJSON(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const imported = JSON.parse(e.target.result);
+      state = imported;
+      
+      // Проверяем, есть ли временные хиты в импортированных данных
+      if (!state.hp.temp && state.hp.temp !== 0) {
+        state.hp.temp = 0;
+      }
+      
+      document.getElementById("classAbilities").value = state.abilitiesText.class || "";
+      document.getElementById("raceAbilities").value = state.abilitiesText.race || "";
+      document.getElementById("traits").value = state.abilitiesText.traits || "";
+      document.getElementById("multiclassAbilities").value = state.abilitiesText.multiclass || "";
+      
+      document.getElementById("equipment").value = state.equipment.gear || "";
+      document.getElementById("treasure").value = state.equipment.treasure || "";
+      
+      SPELL_LEVELS.forEach(spellLevel => {
+        const levelId = `spells_level_${spellLevel.level}`;
+        const element = document.getElementById(levelId);
+        if (element && state.spells[levelId]) {
+          element.value = state.spells[levelId];
+        }
+      });
+      
+      document.getElementById("notes").value = state.notes || "";
+      
+      updateUI();
+      updateCharacterName();
+      updateStats();
+      updateHpDisplay();
+      renderWeapons();
+      
+      log("Импортировано из JSON");
+    } catch (e) {
+      alert("Ошибка при импорте файла");
+      console.error(e);
+    }
+  };
+  reader.readAsText(file);
+}
+
+// ==================== ИНИЦИАЛИЗАЦИЯ ====================
+document.addEventListener('DOMContentLoaded', () => {
+  initUI();
+  
+  isMobile = window.innerWidth <= 768;
+  
+  window.addEventListener('resize', () => {
+    const wasMobile = isMobile;
+    isMobile = window.innerWidth <= 768;
+    
+    if (wasMobile !== isMobile) {
+      openSection(currentSection, !isMobile);
+    }
+  });
+  
+  setInterval(saveState, 3000);
+  
+  window.addEventListener('beforeunload', saveState);
+});
+</script>
+</body>
+</html>
